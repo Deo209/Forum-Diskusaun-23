@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>topics App</title>
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+   
+    <a href="https://www.google.com" target="_blank"class="btn create" style="margin-bottom: 20px;">Google</a>
+    <a href="https://www.bing.com" target="_blank"class="btn create" style="margin-bottom: 20px;"> live score</a>
+<a href="rezultadu.html" target="_blank" class="btn create" style="margin-bottom: 20px;">
+ Lista  Apresenta
+</a>
+<h1>📌 Diskusaun</h1>
+
+<!-- ===================== -->
+<!-- ➕ CREATE TOPIC -->
+<!-- ===================== -->
+
+<div class="card">
+
+<h2>➕ Add Topic</h2>
+
+<form id="topicForm" enctype="multipart/form-data">
+
+    <label>Titlu</label>
+    <input type="text" name="title" required>
+
+    <label>Deskrisaun</label>
+    <textarea name="description"></textarea>
+
+    <hr>
+
+    <h3>👨‍🏫 Apresentador (3)</h3>
+
+    <!-- Presenter 1 -->
+    <div class="box">
+        <h3>Apresentador 1</h3>
+        <input type="text" name="p1" placeholder="Naran">
+        <input type="text" name="role1" placeholder="knaar">
+        <input type="text" name="age1" placeholder="tinan">
+        <input type="text" name="nat1" placeholder="nacionalidade">
+        <input type="text" name="d1" placeholder="komentariu">
+        <label style="font-size: 11px; color: #666; margin-top: 10px; display: block; font-weight: bold;">📷 Upload Imajen (max 500KB)</label>
+        <input type="file" name="img1" accept="image/*" onchange="previewImage(this, 'preview1')">
+        <div id="preview1" style="margin-top: 10px;"></div>
+    </div>
+
+    <!-- Presenter 2 -->
+    <div class="box">
+        <h3>Apresentador 2</h3>
+        <input type="text" name="p2" placeholder="Naran">
+        <input type="text" name="role2" placeholder="knaar">
+        <input type="text" name="age2" placeholder="tinan">
+        <input type="text" name="nat2" placeholder="nacionalidade">
+        <input type="text" name="d2" placeholder="komentariu">
+        <label style="font-size: 11px; color: #666; margin-top: 10px; display: block; font-weight: bold;">📷 Upload Imajen (max 500KB)</label>
+        <input type="file" name="img2" accept="image/*" onchange="previewImage(this, 'preview2')">
+        <div id="preview2" style="margin-top: 10px;"></div>
+    </div>
+
+    <!-- Presenter 3 -->
+    <div class="box">
+        <h3>Apresentador 3</h3>
+        <input type="text" name="p3" placeholder="Naran">
+        <input type="text" name="role3" placeholder="knaar">
+        <input type="text" name="age3" placeholder="tinan">
+        <input type="text" name="nat3" placeholder="nacionalidade">
+        <input type="text" name="d3" placeholder="komentariu">
+        <label style="font-size: 11px; color: #666; margin-top: 10px; display: block; font-weight: bold;">📷 Upload photo (max 500KB)</label>
+        <input type="file" name="img3" accept="image/*" onchange="logFileInfo(this)">
+    </div>
+
+    <hr>
+
+    <!-- 👑 SELECT MODERATOR -->
+    <h3>👑 Hili Moderador</h3>
+    <div style="background: hsla(0, 61%, 40%, 0.153); padding: 15px; border-radius: 5px;">
+        <label style="display: block; margin: 10px 0;">
+            <input type="radio" name="moderator" value="1"> 
+            <strong>Apresentador 1</strong>
+        </label>
+        <label style="display: block; margin: 10px 0;">
+            <input type="radio" name="moderator" value="2"> 
+            <strong>Apresentador 2</strong>
+        </label>
+        <label style="display: block; margin: 10px 0;">
+            <input type="radio" name="moderator" value="3"> 
+            <strong>Apresentador 3</strong>
+        </label>
+        <p style="font-size: 12px; color: #666; margin-top: 10px;">⚠️ Hili 1 moderador (opsyonal)</p>
+    </div>
+
+    <button class="btn create" type="button" id="submitBtn">➕ create topiku</button>
+   
+</form>
+
+</div>
+
+<!-- ===================== -->
+<!-- 📌 TOPICS LIST -->
+<!-- ===================== -->
+
+
+<script src="topics-simple.js"></script>
+<script>
+    // File size logging helper
+    function logFileInfo(input) {
+        if (input.files && input.files[0]) {
+            const file = input.files[0];
+            const sizeKB = (file.size / 1024).toFixed(2);
+            const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+            
+            console.group(`📷 IMAGE FILE INFO`);
+            console.log(`Name: ${file.name}`);
+            console.log(`Size: ${sizeKB} KB (${sizeMB} MB)`);
+            console.log(`Type: ${file.type}`);
+            
+            if (file.size > 1000 * 1024) {
+                console.error(`❌ FILE TOO BIG! Will NOT be saved.`);
+                console.log(`   Max: 500 KB | Actual: ${sizeKB} KB`);
+            } else {
+                console.log(`✅ File OK - akan di-convert ke Base64 saat submit`);
+            }
+            console.groupEnd();
+        }
+    }
+    
+    // DEBUG - Log saat page load
+    console.log('✅ index.html loaded');
+    console.log('✅ topics-simple.js imported');
+    
+    // Display topics list di index
+    function displayTopicsIndex() {
+        console.log('📋 displayTopicsIndex() called');
+        const topics = getTopics();
+        console.log('📊 Topics count:', topics.length);
+        
+        const topicsList = document.getElementById('topicsListIndex');
+        const noTopics = document.getElementById('noTopicsIndex');
+        
+        if (!topicsList) {
+            console.error('❌ topicsListIndex element not found!');
+            return;
+        }
+        
+        if (topics.length === 0) {
+            console.log('📂 No topics found');
+            topicsList.innerHTML = '';
+            noTopics.style.display = 'block';
+            return;
+        }
+        
+        noTopics.style.display = 'none';
+        topicsList.innerHTML = '';
+        
+        topics.forEach((t, index) => {
+            const topicDiv = document.createElement('div');
+            topicDiv.className = 'card';
+            topicDiv.style.padding = '10px';
+            topicDiv.style.marginBottom = '10px';
+            
+            // Get moderator name if exists
+            const moderatorName = (t.moderatorIndex !== null && t.moderatorIndex !== undefined && t.presenters[t.moderatorIndex]) 
+                ? t.presenters[t.moderatorIndex].name 
+                : 'Iha lae';
+            
+            topicDiv.innerHTML = `
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div style="flex-grow: 1;">
+                        <div class="title" style="font-size: 16px; margin: 5px 0;">#${index + 1} - ${t.title}</div>
+                        <p style="margin: 3px 0; font-size: 12px; color: #666;">
+                            🆔 ID: <code>${t.id}</code> | 👨‍🏫 ${t.presenters.length} presenters | 👑 Moderador: ${moderatorName}
+                        </p>
+                    </div>
+                    <div>
+                        <a href="topic.html?id=${t.id}" class="btn open" style="padding: 5px 10px; font-size: 12px;">👁️</a>
+                        <button class="btn delete" onclick="deleteTopicFromIndex(${t.id})" style="padding: 5px 10px; font-size: 12px; margin-left: 5px;">🗑️</button>
+                    </div>
+                </div>
+            `;
+            topicsList.appendChild(topicDiv);
+            console.log(`✅ Topic #${index + 1} rendered: ${t.title}`);
+        });
+    }
+
+    function deleteTopicFromIndex(id) {
+        if (confirm('Ita boot hakarak hamoos topiku refere?')) {
+            deleteTopic(id);
+            displayTopicsIndex();
+        }
+    }
+
+    // IMPORTANT: Defer everything until DOM is ready
+    console.log('⏳ Waiting for page load...');
+    window.addEventListener('load', function() {
+        console.log('✅ Page fully loaded - DOM ready');
+        
+        const topicForm = document.getElementById('topicForm');
+        const submitBtn = document.getElementById('submitBtn');
+        console.log('✅ topicForm element:', topicForm ? 'Found' : 'NOT FOUND');
+        console.log('✅ submitBtn element:', submitBtn ? 'Found' : 'NOT FOUND');
+
+        if (submitBtn) {
+            console.log('🔗 Attaching click listener to submitBtn...');
+            
+            submitBtn.addEventListener('click', async function(e) {
+                console.log('🔘 Submit button CLICKED');
+                e.preventDefault();
+                e.stopPropagation();
+                
+                console.log('✅ preventDefault + stopPropagation executed');
+                console.log('⚠️ This will NOT submit to server!');
+                
+                const formData = new FormData(topicForm);
+                const title = formData.get('title');
+                console.log('📝 Title:', title);
+                
+                // Cek apakah ada presenter yang diisi
+                let hasPresenter = false;
+                for (let i = 1; i <= 3; i++) {
+                    if (formData.get(`p${i}`)) {
+                        hasPresenter = true;
+                        console.log(`✅ Presenter ${i} found:`, formData.get(`p${i}`));
+                        break;
+                    }
+                }
+                
+                if (!hasPresenter) {
+                    console.warn('⚠️ No presenter filled');
+                    alert('Hatama apresentador minimu ema nain ida!');
+                    return;
+                }
+                
+                console.log('💾 Calling addTopic()...');
+                const result = await addTopic(formData);
+                console.log('💾 addTopic result:', result);
+                
+                if (!result) {
+                    console.error('❌ addTopic failed');
+                    return;
+                }
+                
+                // Reset form
+                topicForm.reset();
+                
+                // Refresh list
+                console.log('🔄 Refreshing topics list...');
+                displayTopicsIndex();
+                alert('✅ Topik berhasil dibuat!');
+            });
+            
+            console.log('✅ Click listener attached successfully!');
+        } else {
+            console.error('❌ submitBtn NOT found! Button not attached!');
+        }
+        
+        // Display initial topics
+        displayTopicsIndex();
+    });
+</script>
+</body>
+</html>

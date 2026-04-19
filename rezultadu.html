@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Rezultadu Debate</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- ===================== -->
+    <!-- 📌 TOPIC LIST  -->
+    <!-- ===================== -->
+    <h2>📌 Topic List</h2>
+    
+    <div id="topicsList"></div>
+    <p id="noTopics" style="text-align: center; color: #999;">sedauk iha topiku. <a href="index.html">Halo topiku foun →</a></p>
+
+    <script src="topics-simple.js"></script>
+    <script>
+        async function displayTopics() {
+            const topics = await getTopics();
+            const topicsList = document.getElementById('topicsList');
+            const noTopics = document.getElementById('noTopics');
+            
+            if (topics.length === 0) {
+                topicsList.innerHTML = '';
+                noTopics.style.display = 'block';
+                return;
+            }
+            
+            noTopics.style.display = 'none';
+            topicsList.innerHTML = '';
+            
+            topics.forEach((t, index) => {
+                const topicDiv = document.createElement('div');
+                topicDiv.className = 'card';
+                
+                // Get moderator name if exists
+                const moderatorName = (t.moderatorIndex !== null && t.moderatorIndex !== undefined && t.presenters[t.moderatorIndex]) 
+                    ? t.presenters[t.moderatorIndex].name 
+                    : 'Iha lae';
+                
+                topicDiv.innerHTML = `
+                    <div class="title">#${index + 1} - ${t.title}</div>
+                    <p>${t.description}</p>
+                    <p><small style="color: #666;">🆔 ID: <code>${t.id}</code></small></p>
+                    <p>👨‍🏫 Presenters: <strong>${t.presenters.length}</strong></p>
+                    <p>👑 Moderador: <strong>${moderatorName}</strong></p>
+                    <p><small>📅 ${t.createdAt}</small></p>
+                    
+                    <a href="topic.html?id=${t.id}">
+                        <button class="btn open">👁️ Open</button>
+                    </a>
+                    
+                    <button class="btn delete" onclick="deleteTopicConfirm(${t.id})">🗑️ Delete</button>
+                `;
+                topicsList.appendChild(topicDiv);
+            });
+        }
+
+        async function deleteTopicConfirm(id) {
+            if (confirm('Ita boot hakarak hamoos topiku refere?')) {
+                await deleteTopic(id);
+                displayTopics();
+            }
+        }
+
+        window.addEventListener('load', displayTopics);
+    </script>
+
+</body>
+
+</html>

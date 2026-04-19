@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Topic Details</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <a href="index.html" class="btn create" style="margin-bottom: 10px;">← Forum Estudante</a>
+    <a href="rezultadu.html" class="btn create" style="margin-bottom: 20px;">📌 Lista topiku</a>
+
+    <div id="topicDetail">
+        <p style="text-align: center; color: #999;">⏳ Karegas...</p>
+    </div>
+
+    <script src="topics-simple.js"></script>
+    <script>
+        function getTopicIdFromURL() {
+            const params = new URLSearchParams(window.location.search);
+            const id = params.get('id');
+            console.log(`📍 URL Parameter 'id':`, id);
+            return id;
+        }
+
+        function displayTopic() {
+            try {
+                const topicId = getTopicIdFromURL();
+                
+                if (!topicId) {
+                    const msg = '❌ ID topiku refere laiha';
+                    console.error(msg);
+                    document.getElementById('topicDetail').innerHTML = '<h2>' + msg + '</h2>';
+                    return;
+                }
+                
+                console.log('📖 Fetching topic dengan ID:', topicId);
+                const topic = getTopicById(topicId);
+                
+                if (!topic) {
+                    const msg = `❌ Topik la existe (ID: ${topicId})`;
+                    console.error(msg);
+                    document.getElementById('topicDetail').innerHTML = '<h2>' + msg + '</h2>';
+                    return;
+                }
+                
+                console.log('📦 Topic data:', topic);
+                
+                let presenterHTML = '';
+                for (let index = 0; index < topic.presenters.length; index++) {
+                    const p = topic.presenters[index];
+                    
+                    // Log image info
+                    const hasImage = p.image && p.image.length > 10;
+                    if (hasImage) {
+                        console.log(`✅ Presenter ${index + 1} (${p.name}): Image size = ${(p.image.length / 1024).toFixed(2)} KB`);
+                    } else {
+                        console.warn(`⚠️ Presenter ${index + 1} (${p.name}): No image saved`);
+                    }
+                    
+                    // Image HTML dengan handling yang lebih baik
+                    let imageHTML = '<p style="color: #999; font-size: 12px;">❌ Walau imajen</p>';
+                    if (hasImage) {
+                        imageHTML = `
+                            <div style="display: flex; justify-content: center; margin-top: 10px;">
+                                <img 
+                                    src="${p.image}" 
+                                    alt="Foto ${p.name}"
+                                    style="max-width: 100%; width: 200px; height: 250px; border-radius: 8px; border: 2px solid #2196F3; box-shadow: 0 2px 6px rgba(0,0,0,0.1); object-fit: cover;"
+                                >
+                            </div>
+                        `;
+                    }
+                    
+                    // Check if this presenter is moderator
+                    const isModerator = topic.moderatorIndex === index;
+                    const moderatorBadge = isModerator ? '<span style="background: #FFD700; color: #000; padding: 5px 10px; border-radius: 3px; font-weight: bold; font-size: 12px;">👑 MODERADOR</span>' : '';
+                    
+                    presenterHTML += `
+                        <div class="card presenter">
+                            <h3>${index + 1}. ${p.name} ${moderatorBadge}</h3>
+                            <p><strong>Knaar:</strong> ${p.role}</p>
+                            <p><strong>Idade:</strong> ${p.age}</p>
+                            <p><strong>Nasionalidade:</strong> ${p.nationality}</p>
+                            <p><strong>Deskrisaun:</strong> ${p.description}</p>
+                            <div><strong>Imajen:</strong><br>${imageHTML}</div>
+                        </div>
+                    `;
+                }
+                
+                const html = `
+                    <div class="card">
+                        <h1 class="title">${topic.title}</h1>
+                        <p>${topic.description}</p>
+                        <p><small style="color: #666;">🆔 ID: <code>${topic.id}</code></small></p>
+                        <p><small>📅 ${topic.createdAt}</small></p>
+                    </div>
+                    
+                    <h2>👨‍🏫 Presenters (${topic.presenters.length})</h2>
+                    ${presenterHTML}
+                    
+                    <div class="card" style="margin-top: 20px;">
+                        <a href="rezultadu.html" class="btn create">← Fila ba lista</a>
+                        <button class="btn delete" onclick="deleteThis(${topic.id})" style="margin-left: 10px;">🗑️ Hamoos topiku</button>
+                    </div>
+                    
+                    <!-- COMMENTS SECTION -->
+                    <div class="card" style="margin-top: 30px;">
+                        <h2>💬 Komentariu (${getComments(topicId).length})</h2>
+                        
+                        <!-- ADD COMMENT FORM -->
+                        <div style="background: #f5f5f5; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                            <h3>➕ Hatama Komentariu</h3>
+                            <form id="commentForm">
+                                <input type="text" id="commentName" placeholder="Naran" style="width: 100%; padding: 8px; margin-bottom: 10px;" required>
+                                <textarea id="commentText" placeholder="Komentariu..." style="width: 100%; padding: 8px; margin-bottom: 10px; min-height: 80px;" required></textarea>
+                                <button type="button" class="btn create" onclick="submitComment(${topic.id})">📤 Send Komentariu</button>
+                            </form>
+                        </div>
+                        
+                        <!-- COMMENTS LIST -->
+                        <div id="commentsList"></div>
+                    </div>
+                `;
+                
+                document.getElementById('topicDetail').innerHTML = html;
+                
+                // Display existing comments
+                displayComments(topicId);
+            
+            } catch (error) {
+                console.error('💥 Error displaying topic:', error);
+                document.getElementById('topicDetail').innerHTML = '<h2>❌ Erru: ' + error.message + '</h2><p>Buka Console (F12) untuk detil</p>';
+            }
+        }
+
+        function deleteThis(id) {
+            if (confirm('Ita boot hakarak hamoos topiku refere?')) {
+                deleteTopic(id);
+                setTimeout(() => {
+                    window.location.href = 'rezultadu.html';
+                }, 500);
+            }
+        }
+
+        function displayComments(topicId) {
+            console.log(`📋 displayComments() para topic ${topicId}`);
+            const comments = getComments(topicId);
+            const commentsList = document.getElementById('commentsList');
+            
+            if (!commentsList) {
+                console.warn('⚠️ commentsList element not found');
+                return;
+            }
+            
+            if (comments.length === 0) {
+                commentsList.innerHTML = '<p style="color: #999; text-align: center;">Sedauk iha komentariu...</p>';
+                return;
+            }
+            
+            commentsList.innerHTML = '';
+            
+            comments.forEach((comment) => {
+                const commentDiv = document.createElement('div');
+                commentDiv.className = 'card';
+                commentDiv.style.marginBottom = '10px';
+                commentDiv.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <div style="flex-grow: 1;">
+                            <p style="margin: 0; font-weight: bold;">👤 ${comment.name}</p>
+                            <p style="margin: 5px 0 0 0; color: #333;">${comment.comment}</p>
+                            <p style="margin: 5px 0 0 0; font-size: 12px; color: #999;">
+                                🆔 ID: <code>${comment.id}</code> | 📅 ${comment.createdAt}
+                            </p>
+                        </div>
+                        <button class="btn delete" onclick="deleteCommentConfirm(${comment.id})" style="padding: 5px 10px; font-size: 12px;">🗑️</button>
+                    </div>
+                `;
+                commentsList.appendChild(commentDiv);
+            });
+        }
+
+        function submitComment(topicId) {
+            const name = document.getElementById('commentName').value;
+            const commentText = document.getElementById('commentText').value;
+            
+            console.log(`💬 submitComment() - Name: ${name}, Text: ${commentText.substring(0, 30)}...`);
+            
+            if (addComment(topicId, name, commentText)) {
+                // Reset form
+                document.getElementById('commentName').value = '';
+                document.getElementById('commentText').value = '';
+                
+                // Refresh comments list
+                displayComments(topicId);
+                alert('✅ Komentariu berhasil ditambah!');
+            }
+        }
+
+        function deleteCommentConfirm(commentId) {
+            if (confirm('Ita boot hakarak hamoos komentariu refere?')) {
+                if (deleteComment(commentId)) {
+                    const topicId = getTopicIdFromURL();
+                    displayComments(topicId);
+                    alert('✅ Komentariu dihapus!');
+                }
+            }
+        }
+
+        window.addEventListener('load', displayTopic);
+    </script>
+</body>
+</html>
+
+
+<hr>
+
+<!-- ===================== -->
+<!-- 📁 FILES -->
+<!-- ===================== -->
+
+<h2>📁 Files</h2>
+
+<div class="card">
+
+<form action="/upload/{{ topic.id }}" method="POST" enctype="multipart/form-data">
+
+    <input type="file" name="file" required>
+    <button class="btn green">Upload File</button>
+
+</form>
+
+</div>
+
+</body>
+</html>
